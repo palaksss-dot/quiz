@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moe-Style Quiz Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --moe-dark: #1A1A1A; /* A deep, soft black */
+            --moe-green: #012611; /* The vibrant green */
+            --moe-white: #ffffff; /* A lighter shade for accents */
+            --moe-background-light: #03240b; /* Off-white for content screens */
+            --moe-text-dark: #333333;
+            --moe-text-muted: #fffcfc;
+            --moe-border: #ffffff;
+            --moe-success: #2d6344;
+            --moe-danger: #400202;
+            --moe-radius-lg: 24px;
+            --moe-radius-md: 16px;
+            --moe-shadow-subtle: 0px 4px 12px rgba(0, 0, 0, 0.08);
+            --moe-shadow-strong: 0px 8px 20px rgba(0, 0, 0, 0.15);
+            --moe-pink: #be6287; /* From the confetti */
+            --moe-yellow: #685007; /* From the confetti */
+            --moe-blue: #074154; /* From the confetti */
+            --moe-light-green:#85e1ad;
+        }
+
+        * { box-sizing: border-box; font-family: 'Nunito', sans-serif; }
+
+        body {
+            background: var(--moe-green); /* A solid green background as a base */
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: var(--moe-text-dark);
+        }
+
+        .container {
+            background: #bdc6c142; /* Default light background */
+            width: 100%;
+            max-width: 750px;
+            border-radius: var(--moe-radius-lg);
+            box-shadow: var(--moe-shadow-strong);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 500px;
+            position: relative;
+        }
+
+        /* Specific background for start screen */
+        .container.start-bg {
+            background: var(--moe-dark);
+            color: var(--moe-background-light); /* Light text on dark background */
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .screen { display: none; padding: 40px; height: 100%; width: 100%; flex-direction: column; }
+        .screen.active { display: flex; }
+
+        .start-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden; /* For the blob */
+        }
+        
+        .start-screen h1 { 
+            font-size: 2.8rem; 
+            margin: 0 0 10px 0; 
+            color: var(--moe-white); /* Green title on dark background */
+            font-weight: 800;
+            line-height: 1.1;
+            z-index: 1; /* Ensure text is above blob */
+        }
+        .start-screen p { 
+            color: var(--moe-white); /* Lighter text on dark background */
+            margin-bottom: 30px; 
+            font-size: 1.1rem; 
+            z-index: 1;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            width: 100%;
+            max-width: 500px; /* Constrain width */
+            margin-bottom: 30px;
+            z-index: 1;
+        }
+
+        .feature-item {
+            background: var(--moe-dark); /* Dark background for feature items */
+            padding: 15px;
+            border-radius: var(--moe-radius-md);
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--moe-background-light);
+            box-shadow: var(--moe-shadow-subtle);
+        }
+        
+        .feature-item strong { 
+            display: block; 
+            color: var(--moe-white); /* Green value */
+            font-size: 1.6rem; 
+            margin-bottom: 5px; 
+            font-weight: 700;
+        }
+        .feature-item span { 
+            font-size: 0.9rem; 
+            color: var(--moe-white); /* Lighter muted text */
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .badge {
+            background: var(--moe-white);
+            color: var(--moe-green);
+            padding: 6px 12px;
+            border-radius: var(--moe-radius-md);
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 8px; /* Slightly thicker */
+            background: var(--moe-border);
+            border-radius: var(--moe-radius-md);
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: var(--moe-light-green); /* Solid green for progress */
+            width: 0%;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: var(--moe-radius-md); /* Keep rounded ends */
+        }
+
+        #question-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--moe-white);
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+
+        .options-list {
+            display: grid;
+            gap: 15px; /* Slightly more gap */
+            margin-bottom: 30px;
+        }
+
+        .option-btn {
+            background: #bdc6c1;
+            border: 2px solid #ffffff;
+            padding: 18px 22px; /* More padding */
+            border-radius: var(--moe-radius-md);
+            text-align: left;
+            cursor: pointer;
+            font-size: 1.05rem;
+            font-weight: 600; /* Bolder text */
+            color: #333333;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+
+        .option-btn:hover {
+            border-color: var(--moe-white);
+            background: var(--moe-white);
+            transform: translateY(-3px); /* More pronounced lift */
+            box-shadow: var(--moe-shadow-subtle);
+        }
+        
+        .option-btn.selected {
+            border-color: var(--moe-white);
+            background-color: var(--moe-white);
+            color: #1a1a1a;
+            font-weight: 700;
+        }
+        
+        .option-btn::before {
+            content: "";
+            width: 22px; /* Larger radio circle */
+            height: 22px;
+            border: 2px solid var(--moe-border);
+            border-radius: 50%;
+            margin-right: 18px;
+            transition: all 0.2s;
+            flex-shrink: 0;
+            background: var(--moe-background-light); /* Explicit background */
+        }
+
+        .option-btn.selected::before {
+            border-color: var(--moe-white);
+            background: var(--moe-white);
+            box-shadow: inset 0 0 0 4px var(--moe-background-light); /* Thicker inner ring */
+        }
+
+        .quiz-footer {
+            margin-top: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 25px; /* More padding */
+            border-top: 1px solid var(--moe-border);
+        }
+
+        .btn {
+            padding: 14px 30px; /* Larger buttons */
+            border-radius: var(--moe-radius-md);
+            border: none;
+            font-weight: 700; /* Bolder text */
+            cursor: pointer;
+            font-size: 1.05rem;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px; /* More gap for icon */
+            box-shadow: var(--moe-shadow-subtle);
+        }
+
+        .btn:active { transform: scale(0.97); }
+
+        .btn-primary {
+            background: var(--moe-white);
+            color: var(--moe-dark); /* Dark text on green button */
+        }
+        .btn-primary:hover {
+            background: #bdc6c1; /* Slightly darker green on hover */
+            transform: translateY(-2px);
+            box-shadow: var(--moe-shadow-strong);
+        }
+
+        .btn-secondary {
+            background: var(--moe-background-light);
+            color: var(--moe-white);
+            border: 2px solid var(--moe-border); /* Thicker border for secondary */
+            box-shadow: none; /* No shadow by default */
+        }
+        .btn-secondary:hover {
+            background: var(--moe-border);
+            border-color: var(--moe-text-muted);
+            transform: translateY(-1px);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        #result-screen {
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .result-circle-container {
+            position: relative;
+            width: 180px; /* Larger circle */
+            height: 180px;
+            margin-bottom: 30px;
+        }
+
+        .circular-chart {
+            display: block;
+            margin: 0 auto;
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        .circle-bg {
+            fill: none;
+            stroke: var(--moe-border);
+            stroke-width: 3; /* Thicker stroke */
+        }
+
+        .circle {
+            fill: none;
+            stroke-width: 4; /* Thicker active stroke */
+            stroke-linecap: round;
+            animation: progress 1s ease-out forwards;
+        }
+
+        .percentage {
+            fill: var(--moe-white);
+            font-family: 'Nunito', sans-serif;
+            font-weight: 800; /* Extra bold */
+            font-size: 0.6em; /* Relative to SVG size */
+            text-anchor: middle;
+        }
+
+        .result-title {
+            font-size: 2.2rem;
+            margin: 0 0 10px 0;
+            color: var(--moe-white);
+            font-weight: 800;
+        }
+
+        .result-subtitle {
+            color: var(--moe-text-muted);
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px; /* More gap */
+            width: 100%;
+            max-width: 400px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: var(--moe-white); /* Light green cards */
+            padding: 20px;
+            border-radius: var(--moe-radius-md);
+            text-align: center;
+            box-shadow: var(--moe-shadow-subtle);
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #012611;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-weight: 600;
+        }
+
+        /* Result colors for the circle path */
+        .circle.success { stroke: var(--moe-success); }
+        .circle.good-effort { stroke: var(--moe-yellow); }
+        .circle.keep-practicing { stroke: var(--moe-danger); }
+
+
+        @keyframes progress {
+            0% { stroke-dasharray: 0 100; }
+        }
+
+        /* Confetti effect for result screen (example) */
+        .confetti-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: var(--moe-pink);
+            border-radius: 50%;
+            opacity: 0;
+            animation: confetti-fall 3s ease-out forwards;
+        }
+        .confetti:nth-child(2n) { background-color: var(--moe-yellow); animation-delay: 0.2s; }
+        .confetti:nth-child(3n) { background-color: var(--moe-blue); animation-delay: 0.4s; }
+        .confetti:nth-child(4n) { background-color: var(--moe-green); animation-delay: 0.6s; }
+
+        @keyframes confetti-fall {
+            0% { transform: translate(var(--x-start, 0), var(--y-start, 0)) rotate(0deg); opacity: 1; }
+            100% { transform: translate(var(--x-end, 0), var(--y-end, 100vh)) rotate(var(--rot-end, 720deg)); opacity: 0; }
+        }
+
+
+        @media (max-width: 600px) {
+            .container { border-radius: 0; height: 100vh; max-height: none; }
+            .screen { padding: 25px; }
+            h1 { font-size: 2rem; }
+            .start-screen h1 { font-size: 2.2rem; }
+            #question-text { font-size: 1.25rem; }
+            .quiz-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+            .badge { align-self: flex-start; }
+            .quiz-footer { position: sticky; bottom: 0; background: var(--moe-background-light); z-index: 10; padding-bottom: 20px;}
+            .start-screen .green-blob { width: 180px; height: 90px; bottom: -30px; left: -30px; }
+            .start-screen .green-blob::after { font-size: 2rem; }
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container" id="main-container">
+    <div id="start-screen" class="screen active start-screen fade-in">
+        <div class="start-content">
+            <h1>TEST YOUR SKILLS</h1>
+            <p>Challenge yourself with 15 questions.</p>
+            
+            <div class="features-grid">
+                <div class="feature-item">
+                    <strong>15</strong>
+                    <span>Questions</span>
+                </div>
+                <div class="feature-item">
+                    <strong>70%</strong>
+                    <span>Passing Score</span>
+                </div>
+            </div>
+
+            <button class="btn btn-primary" onclick="app.startQuiz()">
+                Start Challenge 
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </button>
+        </div>
+    </div>
+
+    <div id="quiz-screen" class="screen">
+        <div class="quiz-header">
+            <span class="badge" id="category-badge">General</span>
+            <span style="font-size: 0.9rem; color: var(--moe-text-muted); font-weight: 500;" id="question-count-text">1 of 15</span>
+        </div>
+
+        <div class="progress-track">
+            <div id="progress-fill" class="progress-fill"></div>
+        </div>
+
+        <div id="question-text">Loading...</div>
+
+        <div id="options-container" class="options-list">
+        </div>
+
+        <div class="quiz-footer">
+            <button id="prev-btn" class="btn btn-secondary" onclick="app.prevQuestion()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+                Back
+            </button>
+            <button id="next-btn" class="btn btn-primary" onclick="app.nextQuestion()">Next Question</button>
+        </div>
+    </div>
+
+    <div id="result-screen" class="screen">
+        <div class="confetti-container" id="confetti-container"></div>
+        <div class="result-circle-container">
+            <svg viewBox="0 0 36 36" class="circular-chart">
+                <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                <path id="score-circle-path" class="circle" stroke="#4f46e5" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                <text x="18" y="20.35" class="percentage" id="final-percentage">0%</text>
+            </svg>
+        </div>
+
+        <h2 class="result-title" id="result-title">Quiz Completed!</h2>
+        <p class="result-subtitle">Here is how you performed</p>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-value" id="correct-answers" style="color: var(--moe-success)">0</span>
+                <span class="stat-label">Correct</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-value" id="wrong-answers" style="color: var(--moe-danger)">0</span>
+                <span class="stat-label">Wrong</span>
+            </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="app.resetQuiz()">
+            Try Again
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        </button>
+    </div>
+</div>
+<script>
+    const app = {
+        currentQuestions: [],
+        userAnswers: {},
+        currentIndex: 0,
+        
+        screens: {
+            start: document.getElementById('start-screen'),
+            quiz: document.getElementById('quiz-screen'),
+            result: document.getElementById('result-screen')
+        },
+        elements: {
+            mainContainer: document.getElementById('main-container'), // Added to control background
+            questionText: document.getElementById('question-text'),
+            optionsContainer: document.getElementById('options-container'),
+            questionCountText: document.getElementById('question-count-text'),
+            progressFill: document.getElementById('progress-fill'),
+            prevBtn: document.getElementById('prev-btn'),
+            nextBtn: document.getElementById('next-btn'),
+            scoreCirclePath: document.getElementById('score-circle-path'),
+            finalPercentage: document.getElementById('final-percentage'),
+            resultTitle: document.getElementById('result-title'), // Added for dynamic text
+            correctAnswers: document.getElementById('correct-answers'),
+            wrongAnswers: document.getElementById('wrong-answers'),
+            confettiContainer: document.getElementById('confetti-container') // Added for confetti
+        },
+
+        startQuiz: async function() {
+            const startBtn = document.querySelector('#start-screen .btn-primary');
+            const originalText = startBtn.innerHTML;
+            startBtn.innerHTML = 'Loading...';
+            startBtn.disabled = true;
+
+            try {
+                // Ensure the JSON file is accessible. For local development, use a live server.
+                const response = await fetch('questions.json'); 
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const allQuestions = await response.json();
+                
+                this.currentQuestions = this.getRandomQuestions(allQuestions, 15);
+                this.userAnswers = {};
+                this.currentIndex = 0;
+                this.showScreen('quiz');
+                this.renderQuestion();
+                
+            } catch (error) {
+                console.error("Failed to load questions:", error);
+                alert("Could not load questions. Note: If you are opening this file directly in a browser (file://), fetch will not work due to security restrictions. Please use a local server (like Live Server).");
+            } finally {
+                startBtn.innerHTML = originalText;
+                startBtn.disabled = false;
+            }
+        },
+
+        getRandomQuestions: function(allQuestions, count) {
+            const shuffled = [...allQuestions].sort(() => 0.5 - Math.random());
+            return shuffled.slice(0, count);
+        },
+
+        showScreen: function(screenName) {
+            // Manage container background based on screen
+            if (screenName === 'start') {
+                this.elements.mainContainer.classList.add('start-bg');
+            } else {
+                this.elements.mainContainer.classList.remove('start-bg');
+            }
+
+            Object.values(this.screens).forEach(s => {
+                s.classList.remove('active', 'fade-in');
+            });
+            this.screens[screenName].classList.add('active', 'fade-in');
+        },
+
+        renderQuestion: function() {
+            const q = this.currentQuestions[this.currentIndex];
+            
+            this.elements.questionCountText.innerText = `${this.currentIndex + 1} of ${this.currentQuestions.length}`;
+            this.elements.questionText.innerText = q.question;
+
+            const progressPercent = ((this.currentIndex + 1) / this.currentQuestions.length) * 100;
+            this.elements.progressFill.style.width = `${progressPercent}%`;
+            
+            this.elements.optionsContainer.innerHTML = '';
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('div');
+                btn.className = 'option-btn';
+                btn.innerHTML = opt; // Just text, the ::before pseudo-element handles the circle
+                
+                if (this.userAnswers[this.currentIndex] === index) {
+                    btn.classList.add('selected');
+                }
+
+                btn.onclick = () => this.selectAnswer(index);
+                this.elements.optionsContainer.appendChild(btn);
+            });
+
+            this.elements.prevBtn.disabled = (this.currentIndex === 0);
+            this.elements.nextBtn.innerHTML = (this.currentIndex === this.currentQuestions.length - 1) 
+                ? 'Finish Quiz <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>' 
+                : 'Next Question <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>';
+        },
+
+        selectAnswer: function(optionIndex) {
+            this.userAnswers[this.currentIndex] = optionIndex;
+            // Re-render options to update selection
+            const options = this.elements.optionsContainer.children;
+            for(let i = 0; i < options.length; i++) {
+                options[i].classList.remove('selected');
+                if (i === optionIndex) {
+                    options[i].classList.add('selected');
+                }
+            }
+        },
+
+        nextQuestion: function() {
+            if (this.currentIndex < this.currentQuestions.length - 1) {
+                this.currentIndex++;
+                this.renderQuestion();
+            } else {
+                this.finishQuiz();
+            }
+        },
+
+        prevQuestion: function() {
+            if (this.currentIndex > 0) {
+                this.currentIndex--;
+                this.renderQuestion();
+            }
+        },
+
+        finishQuiz: function() {
+            let correctCount = 0;
+            const attemptedCount = Object.keys(this.userAnswers).length;
+
+            this.currentQuestions.forEach((q, index) => {
+                const userAnswer = this.userAnswers[index];
+                if (userAnswer !== undefined && userAnswer === q.answer) {
+                    correctCount++;
+                }
+            });
+
+            const total = this.currentQuestions.length;
+            const percentage = Math.round((correctCount / total) * 100);
+
+            this.elements.correctAnswers.innerText = correctCount;
+            this.elements.wrongAnswers.innerText = attemptedCount - correctCount;
+            this.elements.finalPercentage.innerText = `${percentage}%`;
+
+            const strokeDash = `${percentage}, 100`;
+            this.elements.scoreCirclePath.setAttribute('stroke-dasharray', strokeDash);
+            
+            this.elements.scoreCirclePath.classList.remove('success', 'good-effort', 'keep-practicing'); // Clear previous classes
+            if(percentage >= 70) {
+                this.elements.scoreCirclePath.classList.add('success');
+                this.elements.resultTitle.innerText = "Awesome Job!";
+                this.triggerConfetti(); // Yay confetti!
+            } else if (percentage >= 40) {
+                this.elements.scoreCirclePath.classList.add('good-effort');
+                this.elements.resultTitle.innerText = "Good Effort!";
+            } else {
+                this.elements.scoreCirclePath.classList.add('keep-practicing');
+                this.elements.resultTitle.innerText = "Keep Practicing!";
+            }
+
+            this.showScreen('result');
+        },
+
+        triggerConfetti: function() {
+            if (!this.elements.confettiContainer) return;
+
+            this.elements.confettiContainer.innerHTML = ''; // Clear previous confetti
+            const count = 50; // Number of confetti pieces
+            for (let i = 0; i < count; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+
+                // Set random positions for the confetti animation
+                confetti.style.setProperty('--x-start', `${Math.random() * this.elements.confettiContainer.clientWidth - 50}px`);
+                confetti.style.setProperty('--y-start', `${Math.random() * -100}px`); // Start above the screen
+                confetti.style.setProperty('--x-end', `${Math.random() * this.elements.confettiContainer.clientWidth - 50}px`);
+                confetti.style.setProperty('--y-end', `${this.elements.confettiContainer.clientHeight + 100}px`); // Fall below the screen
+                confetti.style.setProperty('--rot-end', `${720 + Math.random() * 720}deg`); // Random rotation
+                confetti.style.animationDelay = `${Math.random() * 2}s`; // Stagger the animation start
+                
+                this.elements.confettiContainer.appendChild(confetti);
+            }
+        },
+
+        resetQuiz: function() {
+            this.showScreen('start');
+        }
+    };
+</script>
+
+</body>
+</html>
